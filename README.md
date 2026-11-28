@@ -1,13 +1,27 @@
 # SYDE 577 · Music Genre Classification
 
-This clean reproducibility run compares two fully connected classifiers on 71 GTZAN audio features.
+This project compares three fully connected classifiers on 71 GTZAN audio features. `deep-matched` has three hidden layers and the same number of trainable parameters as the shallow model.
 
-| Model | Architecture | Trainable parameters |
-|---|---|---:|
-| Shallow | 71 → 64 → 10 | 5,258 |
-| Deep | 71 → 128 → 64 → 32 → 10 | 19,882 |
+| Model | Architecture | Trainable parameters | Validation accuracy | Held-out test accuracy |
+|---|---|---:|---:|---:|
+| `shallow` | 71 → 64 → 10 | 5,258 | 68.27% ± 1.53 pp | 68.27% ± 4.28 pp |
+| `deep` | 71 → 128 → 64 → 32 → 10 | 19,882 | 69.73% ± 3.42 pp | 66.13% ± 2.33 pp |
+| `deep-matched` | 71 → 48 → 26 → 14 → 10 | 5,258 | 65.33% ± 3.16 pp | 63.47% ± 4.04 pp |
 
-The fixed, duplicate-aware split uses seed 577 and contains 699 training, 150 validation, and 150 test recordings. Both baselines use ReLU, Adam at 0.001, cross-entropy, batch size 32, at most 100 epochs, patience 12, and dropout zero. The five training seeds are 577–581.
+Accuracies are mean ± sample standard deviation across seeds 577–581; pp means percentage points. On this fixed split, the matched deep model averaged 4.80 pp below the shallow model on held-out accuracy.
+
+The duplicate-aware split uses seed 577 and contains 699 training, 150 validation, and 150 test recordings. All three models use training-only feature standardization, ReLU, Adam at 0.001, cross-entropy, batch size 32, at most 100 epochs, patience 12, and zero dropout.
+
+### Three-model results and figures
+
+- [Validation vs. test accuracy](runs/deep-matched-study/evaluation/validation-vs-test.png)
+- [Training and validation accuracy and loss curves](runs/deep-matched-study/evaluation/learning-curves.png)
+- [Training–validation accuracy gaps](runs/deep-matched-study/evaluation/generalization-gaps.png)
+- [Held-out confusion matrices](runs/deep-matched-study/evaluation/test-confusion-matrices.png)
+- Overall metrics: [five-seed summary](runs/deep-matched-study/evaluation/combined-comparison.csv) · [per-seed CSV](runs/deep-matched-study/evaluation/combined-per-run.csv)
+- Per-genre precision, recall, and F1: [five-seed summary](runs/deep-matched-study/evaluation/test-per-genre.csv) · [per-seed CSV](runs/deep-matched-study/evaluation/test-per-genre-per-run.csv)
+
+See [the full report](PARAMETER_MATCHED_RESULTS.md) for the parameter calculations, complete metric tables, confusion-count CSVs, and limitations.
 
 ## Setup
 
@@ -44,9 +58,9 @@ python -m genre.experiments --configs deep deep-dropout-0.2 deep-dropout-0.5 --o
 
 For one training run, use `python -m genre.train --model shallow --seed 577 --output runs/shallow-example` or change `--model` to `deep` and specify a new output directory. Each full run saves the first checkpoint with the highest validation accuracy, a CSV history, learning curves, and run metadata.
 
-## Final evaluation
+## Original baseline evaluation
 
-All 30 checkpoints in this directory were trained from the freshly rebuilt data. The baseline-only held-out evaluation follows the [evaluation plan](evaluation-plan.md). The [project guide](PROJECT_GUIDE.md) provides background on the submitted study.
+The 30 original checkpoints in `runs/training/` were trained from the freshly rebuilt data. The baseline-only held-out evaluation follows the [original evaluation plan](evaluation-plan.md). The [project guide](PROJECT_GUIDE.md) provides background on the submitted study.
 
 The complete grid and evaluation were run with the following commands in a clean output location. To score the saved checkpoints again here, substitute a fresh evaluation directory for `runs/evaluation` in the setup commands and pass it to both evaluator stages with `--output`:
 
@@ -58,10 +72,20 @@ python -m genre.evaluate audit --source runs/training
 python -m genre.evaluate test --source runs/training
 ```
 
-See [the validation comparison](runs/training/comparison.csv), [the baseline test comparison](runs/evaluation/test-comparison.csv), and [the per-seed test metrics](runs/evaluation/test-per-run.csv). Regenerated feature and split files matched the original study's hashes. All 14 unit tests passed.
+See [the original validation comparison](runs/training/comparison.csv), [the baseline test comparison](runs/evaluation/test-comparison.csv), and [the baseline per-seed test metrics](runs/evaluation/test-per-run.csv). Regenerated feature and split files matched the original study's hashes.
 
 Evaluation checks the fixed dataset hash, verifies checkpoint architecture and normalization against the data, and reproduces validation metrics before test scoring. Test results include cross-entropy, accuracy, macro precision, recall, and F1. In `test-confusion-matrices.png`, rows are actual genres and columns are predicted genres. The diagonal counts correct predictions. Each panel sums five seeds scoring the same 150 recordings. The plots show sample standard deviations across the five seeds on the same split. Test results are for final reporting. Use validation for architecture or hyperparameter selection.
 
-## Parameter-matched depth experiment
+## Reproduce the parameter-matched experiment
 
-The [parameter-matched results](PARAMETER_MATCHED_RESULTS.md) compare the original shallow and deep baselines with `deep-matched`, a three-hidden-layer network with the same 5,258 trainable parameters as shallow. See that report for the three-way figures, combined CSVs, and commands, and the [held-out protocol](parameter-matched-evaluation-plan.md) for checkpoint selection and scoring details.
+These commands use the checked-in feature archive and the original shallow and deep checkpoints. They train only `deep-matched`, then audit all 15 checkpoints on training and validation before scoring the holdout. See the [held-out protocol](parameter-matched-evaluation-plan.md) for checkpoint selection and scoring details. Use fresh output paths as shown below.
+
+```sh
+export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 MPLBACKEND=Agg
+python -m genre.experiments --configs deep-matched --seeds 577 578 579 580 581 \
+  --output runs/deep-matched-reproduction/training
+python -m genre.matched_study audit --matched-source runs/deep-matched-reproduction/training \
+  --output runs/deep-matched-reproduction/evaluation
+python -m genre.matched_study test --matched-source runs/deep-matched-reproduction/training \
+  --output runs/deep-matched-reproduction/evaluation
+```
