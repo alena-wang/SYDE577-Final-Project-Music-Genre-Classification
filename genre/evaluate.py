@@ -77,23 +77,24 @@ def load_checkpoint(run, dataset, config, seed):
         require(np.array_equal(checkpoint[key], value), f"{run}: checkpoint {key} mismatch")
     model = MLP(config.hidden_sizes, config.dropout)
     model.load_state_dict(checkpoint["model_state"])
-    parameters = sum(p.numel() for p in model.parameters())
+    parameters = sum(p.numel() for p in model.parameters() if p.requires_grad)
     require(parameters == checkpoint["parameter_count"], f"{run}: parameter count mismatch")
     return model, checkpoint
 
 
-def baseline_settings(plan):
+def baseline_settings(plan, configs=BASELINE_CONFIGS):
     settings = dict(split_seed=577, batch_size=32, max_epochs=100, patience=12, smoke=False)
     require(all(plan.get(key) == value for key, value in settings.items()),
             "Saved training settings do not match the baseline protocol")
     require(plan.get("seeds") == list(SEEDS), "Expected all five baseline training seeds")
-    for config in BASELINE_CONFIGS:
+    for config in configs:
         require(plan["configurations"].get(config.name) == config.settings(),
                 f"Saved configuration mismatch: {config.name}")
     return settings
 
 
-def audit(dataset, source, output, settings):
+def audit_records(dataset, cohort, settings):
+    """Reproduce validation scores and measure frozen training scores; no test inference."""
     require(int(dataset["split_seed"]) == 577 and dataset["features"].shape == (999, 71)
             and dataset["feature_names"].tolist() == FEATURE_NAMES, "Feature dataset mismatch")
     require(Counter(dataset["split"]) == {"train": 699, "validation": 150, "test": 150},
@@ -101,7 +102,7 @@ def audit(dataset, source, output, settings):
 
     train_data, validation_data = tensors(dataset, "train"), tensors(dataset, "validation")
     records = []
-    for config in BASELINE_CONFIGS:
+    for config, source in cohort:
         for seed in SEEDS:
             run = source / config.name / f"seed-{seed}"
             result = json.loads((run / "run.json").read_text())
@@ -111,7 +112,8 @@ def audit(dataset, source, output, settings):
             history = read_csv(run / "history.csv")
             best = max(history, key=lambda epoch: float(epoch["validation_accuracy"]))
             model, checkpoint = load_checkpoint(run, dataset, config, seed)
-            require(len(history) == result["epochs_run"]
+            require([int(row["epoch"]) for row in history] == list(range(1, len(history) + 1))
+                    and len(history) == result["epochs_run"]
                     and int(best["epoch"]) == checkpoint["epoch"] == result["best_epoch"]
                     and checkpoint["parameter_count"] == result["parameter_count"],
                     f"{run}: epoch or parameter metadata mismatch")
@@ -138,6 +140,11 @@ def audit(dataset, source, output, settings):
                 final_train_loss=float(history[-1]["train_loss"]),
                 final_validation_loss=float(history[-1]["validation_loss"]),
             ))
+    return records
+
+
+def audit(dataset, source, output, settings):
+    records = audit_records(dataset, [(config, source) for config in BASELINE_CONFIGS], settings)
     summaries = []
     for config in BASELINE_CONFIGS:
         group = [r for r in records if r["configuration"] == config.name]
@@ -157,28 +164,37 @@ def audit(dataset, source, output, settings):
     print("Reproduced validation accuracy and loss for all ten baseline checkpoints.")
 
 
-def test_checkpoints(dataset, source, output):
-    from .evaluation_plots import confusion_plot, comparison_plots
-
+def score_test(dataset, cohort):
+    """Yield frozen-checkpoint test scores, class metrics and confusion counts per seed."""
     features, labels = tensors(dataset, "test")
     require(len(labels) == 150, "Expected exactly 150 held-out test recordings")
-    per_run, summaries, genres, matrices = [], [], [], {}
-    for config in BASELINE_CONFIGS:
-        name = config.name
-        scores, genre_scores, matrix_sum = [], [], np.zeros((len(GENRES), len(GENRES)), dtype=int)
+    for config, source in cohort:
         for seed in SEEDS:
-            run = source / name / f"seed-{seed}"
+            run = source / config.name / f"seed-{seed}"
             model, checkpoint = load_checkpoint(run, dataset, config, seed)
             loss, matrix = evaluate(model, features, labels)
             metrics, per_genre = classification_scores(matrix)
-            scores.append(dict(test_loss=loss, **metrics))
+            yield dict(configuration=config.name, seed=seed, best_epoch=checkpoint["epoch"],
+                       parameter_count=checkpoint["parameter_count"], **config.settings(),
+                       test_loss=loss, **metrics), per_genre, matrix
+
+
+def test_checkpoints(dataset, source, output):
+    from .evaluation_plots import confusion_plot, comparison_plots
+
+    per_run, summaries, genres, matrices = [], [], [], {}
+    results = iter(score_test(dataset, [(config, source) for config in BASELINE_CONFIGS]))
+    for config in BASELINE_CONFIGS:
+        name = config.name
+        scores, genre_scores, matrix_sum = [], [], np.zeros((len(GENRES), len(GENRES)), dtype=int)
+        for _ in SEEDS:
+            record, per_genre, matrix = next(results)
+            scores.append(record)
             genre_scores.append(per_genre)
             matrix_sum += matrix
-            per_run.append(dict(configuration=name, seed=seed, best_epoch=checkpoint["epoch"],
-                                parameter_count=checkpoint["parameter_count"],
-                                **config.settings(), **scores[-1]))
+            per_run.append(record)
         summaries.append(dict(
-            configuration=name, runs=len(scores), parameter_count=checkpoint["parameter_count"],
+            configuration=name, runs=len(scores), parameter_count=scores[0]["parameter_count"],
             mean_test_accuracy_pct=100 * mean(r["accuracy"] for r in scores),
             sd_test_accuracy_pp=100 * stdev(r["accuracy"] for r in scores),
             **{f"mean_{key}": mean(r[key] for r in scores)

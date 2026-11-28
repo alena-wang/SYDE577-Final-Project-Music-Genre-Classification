@@ -61,3 +61,7 @@ python -m genre.evaluate test --source runs/training
 See [the validation comparison](runs/training/comparison.csv), [the baseline test comparison](runs/evaluation/test-comparison.csv), and [the per-seed test metrics](runs/evaluation/test-per-run.csv). Regenerated feature and split files matched the original study's hashes. All 14 unit tests passed.
 
 Evaluation checks the fixed dataset hash, verifies checkpoint architecture and normalization against the data, and reproduces validation metrics before test scoring. Test results include cross-entropy, accuracy, macro precision, recall, and F1. In `test-confusion-matrices.png`, rows are actual genres and columns are predicted genres. The diagonal counts correct predictions. Each panel sums five seeds scoring the same 150 recordings. The plots show sample standard deviations across the five seeds on the same split. Test results are for final reporting. Use validation for architecture or hyperparameter selection.
+
+## Parameter-matched depth experiment
+
+The [parameter-matched results](PARAMETER_MATCHED_RESULTS.md) compare the original shallow and deep baselines with `deep-matched`, a three-hidden-layer network with the same 5,258 trainable parameters as shallow. See that report for the three-way figures, combined CSVs, and commands, and the [held-out protocol](parameter-matched-evaluation-plan.md) for checkpoint selection and scoring details.

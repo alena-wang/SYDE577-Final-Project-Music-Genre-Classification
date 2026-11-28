@@ -14,7 +14,7 @@ import torch
 from matplotlib.figure import Figure
 
 from .dataset import digest
-from .model import DEEP_WIDTHS, SHALLOW_WIDTHS
+from .model import DEEP_MATCHED_WIDTHS, DEEP_WIDTHS, SHALLOW_WIDTHS
 from .train import train
 
 
@@ -37,6 +37,7 @@ CONFIGURATIONS = (
     Configuration("deep-lr-0.01", DEEP_WIDTHS, learning_rate=0.01),
     Configuration("deep-dropout-0.2", DEEP_WIDTHS, dropout=0.2),
     Configuration("deep-dropout-0.5", DEEP_WIDTHS, dropout=0.5),
+    Configuration("deep-matched", DEEP_MATCHED_WIDTHS),
 )
 BASELINES = ("shallow", "deep")
 SEEDS = (577, 578, 579, 580, 581)

@@ -1,0 +1,88 @@
+{
+  "dataset": "3ee65314378053e9e6e3f26ec05b6e4320fcd8cf78c997d4014eb655ba6c0b50",
+  "splits": "93769b8915e1f768707b96752a037420adb53a0e483d65d7221043510fbb8ceb",
+  "protocol": "7d01dd305c052cc320c5ed816a3e841989c79f885515c26a7929e55b3cc22a1b",
+  "training_plans": {
+    "shallow": "afdfc0d72c6a46f4328d12b85d05de1b8e877ed79d858014377012dc07126128",
+    "deep": "afdfc0d72c6a46f4328d12b85d05de1b8e877ed79d858014377012dc07126128",
+    "deep-matched": "48d6ab6fcfee4bf85225ac4dd653eac8a27e648dc54256e0187b03fbc96be243"
+  },
+  "runs": {
+    "shallow/seed-577": {
+      "best.pt": "f3525677cfb2fa3d98e8e5f133a39164f10434d617ca6cef297f57c9db6d7171",
+      "history.csv": "dab292ee8b626f08e4430c1e648f197a387aaca4eca25f3518f2c706501f567c",
+      "run.json": "df4344f5b04fa5b26ecd94aafeaa5aa14e41c6806ebd047dc54f8adfc3332a7f"
+    },
+    "shallow/seed-578": {
+      "best.pt": "cf1af39ebd180c2d9f2cd5ba0599009b7abca0a0473088c70ed9a6743f299dfd",
+      "history.csv": "6e9419b6f529d6a61669e5ecc5624978827b123e32208ab592257e0932215562",
+      "run.json": "81d141f6a41454bba5eab6125c4ab57b6a246376ec6a34f1ba5f9e11ea2e9722"
+    },
+    "shallow/seed-579": {
+      "best.pt": "381980481dcb0f6a447b572c4a37d3fb1640eb7e43258b472488dac946f1935b",
+      "history.csv": "8ef97818c7b76b8f0ad8cf77257fd9df8011c590d437d5510acc596ed1c1ed53",
+      "run.json": "73fe90358f8aafae3924c94f83e1959117fae0d4624a4caf9df80942fff9a6fb"
+    },
+    "shallow/seed-580": {
+      "best.pt": "ce9561ca033bd0e4c866db051bd88971c95929f8145719fe0ed2014517e48aef",
+      "history.csv": "28945f9d8588e5a563d6758b21039029125d21b88bbb020b448d490392bb2254",
+      "run.json": "0ae3b7887dc1ad09347a7df58cb1b4cdacb5108cf206dc4807ce85088f4c1117"
+    },
+    "shallow/seed-581": {
+      "best.pt": "b0ff799c25a3374db27f68ef3006c1adecc53cadb8683aab7cb633b6e0c428d2",
+      "history.csv": "30be09abbdb0cf2a5183b5f05fc8962229793e0e4e9a2a73b2ee53c1d3ff7390",
+      "run.json": "9a2904ea0b01f170f07a04c74a6da4da853c90d9d0530a8631dfec732c9498f3"
+    },
+    "deep/seed-577": {
+      "best.pt": "83ab7796a3b89d0e00bc4eda6bbe11fff7d0f3717354744b292c958f7935f9a7",
+      "history.csv": "0f6769c446afb166c5fdf83e0216fd4c1ddd6606321bf8c715459944009e2bbd",
+      "run.json": "146d9e316dd822055fb354b7c9972e4370fb88762112808353b0046e0b779d18"
+    },
+    "deep/seed-578": {
+      "best.pt": "4dac16076298a62f8f8a5be4ad03f758b0616f2bf6129d033bb835b319b7991a",
+      "history.csv": "c9b6431257438fe448ce23760a62051af144cf44f2378a55f3fb4d5966b5bd72",
+      "run.json": "c08b244c13cf548aba5e2e63d04c0327ae86b667bab61fd32f42f5543441eec3"
+    },
+    "deep/seed-579": {
+      "best.pt": "2a0aeff95664d422bd2e9e727fc2fa64dac8b6b72fde93b5704bd00415189d95",
+      "history.csv": "38eaa6119252c454b3e8738e8c694b846f7dbce64e5829333ce6c8fc055409aa",
+      "run.json": "39fad0b31fb547e68c93911084260440300865456a1486ecee3d8b9247e50037"
+    },
+    "deep/seed-580": {
+      "best.pt": "03475199b4ee7da21abc283a455ad28caaf7d88901859a0fe36b3470b0b7abab",
+      "history.csv": "e45edd57b83ae1e9c325a828b55862aeb95ba6124f0dac4d553fad7f2a44c2c2",
+      "run.json": "3809abc34136ea6ae7903593ce6b8f695924e8370746e4fc9f283099ad23040b"
+    },
+    "deep/seed-581": {
+      "best.pt": "810800dd33f4ab0784f5d7773522afa3c102f052eeb773888f12c92030ff61ae",
+      "history.csv": "c0fe3878126c3e891ed697533e4042d27324839a44ad08139e446d34995238fb",
+      "run.json": "41e4dc2c73f8a785c1f76454eb146f55acb870f7e90ef462fc268157eead78ad"
+    },
+    "deep-matched/seed-577": {
+      "best.pt": "2b674a4bf23386150f535940446642dbe4f06d2a084618fc8bdca64a201e576a",
+      "history.csv": "48c18f01f76795498fed9e7ea9ea25c89bb2fc36063a8829edeb78a3135d25d9",
+      "run.json": "60eb65437f5fdf59ea2756f7f829c76e40bf2cee81a9ee694c1869d277b1ca3c"
+    },
+    "deep-matched/seed-578": {
+      "best.pt": "2db81ab15b26c98eab30e79e417922b5aa7595c3f21faad5b6ae6dcb00ed75e5",
+      "history.csv": "b9bdb5c6185f3e2908a787b15bf59bc0580d57e6aefcb2761e3730e3b76a5630",
+      "run.json": "c798ba09854a6244f8fa813ec59945b707c4e24f3e4e409efffe63ec3170f934"
+    },
+    "deep-matched/seed-579": {
+      "best.pt": "e04b7f8a53fca5dae28621486912473dfc98e5839aa2f50d045006966d4b090d",
+      "history.csv": "350b0710dbddea3a8d1bc016ae17b682e3d7e1cb1d26ef31ec279774e8a8a246",
+      "run.json": "a3c35492d4ae96bbb01402ad51d2ed365cc1fd8a47f89be1a584d8261fae5f90"
+    },
+    "deep-matched/seed-580": {
+      "best.pt": "2bd41c557857a5f9d0dabb7d187a1f2f3ce343ffb12dc4db86b38a30af512c34",
+      "history.csv": "884d8819a7f5c8dec3685041ac46c533bdc6fe568cb1e788b14bbd2978b94869",
+      "run.json": "d2fce14f837b7e890f7f3ff0cdb643fcc4aea3bcc2e2e12e7edff30b087bed0f"
+    },
+    "deep-matched/seed-581": {
+      "best.pt": "741cf7c59d450508b185c1d2066c3aa95e20ed8f3d6e0bb5fdfdd725716dcc84",
+      "history.csv": "43aa79b5bd4dcfa7973ff4732a5e52b6bc943bfdccd48bc728a2306a55684d58",
+      "run.json": "1fb36cafef1497f9d19094070b0b4bdb3a867444a768264a759cd872ea915a3c"
+    }
+  },
+  "audited_metrics": "a8f4e05bdcb93e716c320ab4a3fa4bdbee7dcc5a99e527658004146afbecb5d5"
+}

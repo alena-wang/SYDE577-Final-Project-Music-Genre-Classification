@@ -1,0 +1,25 @@
+{
+  "seed": 577,
+  "split_seed": 577,
+  "parameter_count": 5258,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "patience": 12,
+  "train_examples": 699,
+  "smoke": false,
+  "epochs_run": 71,
+  "best_epoch": 59,
+  "best_validation_accuracy": 0.6733333333333333,
+  "best_validation_loss": 1.9940000724792482,
+  "train_accuracy_at_best_epoch": 0.9914163090128756,
+  "accuracy_gap_pp": 31.808297567954224,
+  "duration_seconds": 4.6612533339999995,
+  "max_epochs": 100,
+  "architecture": "deep-matched",
+  "hidden_sizes": [
+    48,
+    26,
+    14
+  ],
+  "dropout": 0.0
+}

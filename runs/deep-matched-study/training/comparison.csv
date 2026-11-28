@@ -1,0 +1,2 @@
+configuration,hidden_sizes,learning_rate,dropout,parameter_count,runs,mean_best_validation_accuracy_pct,sd_best_validation_accuracy_pp,mean_accuracy_gap_pp
+deep-matched,"[48, 26, 14]",0.001,0.0,5258,5,65.33333333333333,3.162277660168384,27.45636623748212

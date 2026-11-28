@@ -8,6 +8,7 @@ from .features import FEATURE_COUNT
 
 SHALLOW_WIDTHS = (64,)
 DEEP_WIDTHS = (128, 64, 32)
+DEEP_MATCHED_WIDTHS = (48, 26, 14)
 
 
 class MLP(nn.Module):

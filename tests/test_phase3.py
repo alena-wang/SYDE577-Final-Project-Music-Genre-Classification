@@ -29,12 +29,26 @@ class ExperimentTests(unittest.TestCase):
         from genre.experiments import CONFIGURATIONS
         from genre.model import MLP
 
-        expected = {(64,): 5258, (128, 64, 32): 19882}
+        expected = {(64,): 5258, (128, 64, 32): 19882, (48, 26, 14): 5258}
         for config in CONFIGURATIONS:
             with self.subTest(config=config.name):
                 model = MLP(config.hidden_sizes, config.dropout)
-                self.assertEqual(sum(p.numel() for p in model.parameters()),
+                self.assertEqual(sum(p.numel() for p in model.parameters() if p.requires_grad),
                                  expected[config.hidden_sizes])
+
+    def test_matched_architecture(self):
+        from torch import nn
+
+        from genre.experiments import parse_args
+        from genre.model import MLP
+
+        config, = parse_args(["--configs", "deep-matched"]).configs
+        self.assertEqual(config.hidden_sizes, (48, 26, 14))
+        self.assertEqual((config.learning_rate, config.dropout), (0.001, 0))
+        layers = list(MLP(config.hidden_sizes, config.dropout).layers)
+        self.assertEqual([type(layer) for layer in layers], [nn.Linear, nn.ReLU] * 3 + [nn.Linear])
+        self.assertEqual([(layer.in_features, layer.out_features) for layer in layers[::2]],
+                         [(71, 48), (48, 26), (26, 14), (14, 10)])
 
     def test_dropout_behavior(self):
         import torch
